@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASUS ROG Zephyrus G14 (2024 Edition) — Flagship Showcase</title>
+
+  <!-- Google Fonts: Space Grotesk (Display), Plus Jakarta Sans (Body), JetBrains Mono (Specs) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            rog: {
+              crimson: '#FF003C',
+              crimsonDeep: '#C4002E',
+              cyan: '#00E5FF',
+              violet: '#8B5CF6',
+              obsidian: '#07080C',
+              surfaceDark: '#10121A',
+              surfaceLight: '#FFFFFF',
+              canvasLight: '#F4F6FA',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Icons, Three.js (WebGL Aura Orb), GSAP + ScrollTrigger -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root {
+      --aura-glow: rgba(255, 0, 60, 0.35);
+    }
+
+    html.light {
+      --aura-glow: rgba(196, 0, 46, 0.16);
+    }
+
+    body {
+      overflow-x: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    .theme-transition {
+      transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Full-bleed WebGL GLSL Aura Orb backdrop */
+    #aura-orb-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle precision engineering grid */
+    .precision-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 56px 56px;
+    }
+
+    html.light .precision-grid {
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+    }
+
+    /* Hero Slash Lighting reactivity modes */
+    .slash-aura-pulse {
+      box-shadow: 0 24px 65px -18px rgba(255, 0, 60, 0.42);
+      animation: pulseGlow 2.6s ease-in-out infinite;
+    }
+
+    .slash-aura-wave {
+      box-shadow: 0 24px 65px -18px rgba(0, 229, 255, 0.38);
+      animation: waveGlow 1.6s linear infinite;
+    }
+
+    .slash-aura-overdrive {
+      box-shadow: 0 28px 75px -14px rgba(139, 92, 246, 0.48);
+      animation: overdriveGlow 0.7s ease-in-out infinite alternate;
+    }
+
+    .slash-aura-stealth {
+      box-shadow: 0 20px 50px -22px rgba(0, 0, 0, 0.45);
+      animation: none;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 0, 60, 0.22)); }
+      50% { filter: drop-shadow(0 0 20px rgba(255, 0, 60, 0.5)); }
+    }
+
+    @keyframes waveGlow {
+      0% { filter: hue-rotate(0deg) drop-shadow(0 0 12px rgba(0, 229, 255, 0.32)); }
+      50% { filter: hue-rotate(55deg) drop-shadow(0 0 20px rgba(139, 92, 246, 0.42)); }
+      100% { filter: hue-rotate(0deg) drop-shadow(0 0 12px rgba(0, 229, 255, 0.32)); }
+    }
+
+    @keyframes overdriveGlow {
+      from { filter: drop-shadow(0 0 12px rgba(255, 0, 60, 0.4)); }
+      to { filter: drop-shadow(0 0 26px rgba(255, 0, 60, 0.72)); }
+    }
+
+    /* Smooth horizontal marquee */
+    .marquee-row {
+      display: flex;
+      width: max-content;
+      animation: marqueeTrack 28s linear infinite;
+    }
+
+    .marquee-row:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes marqueeTrack {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 5.2vw, 4.35rem);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+    }
+
+    .section-title {
+      font-size: clamp(1.75rem, 3.3vw, 2.75rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+    }
+  </style>
+</head>
+
+<body class="theme-transition precision-grid bg-rog-canvasLight text-zinc-900 dark:bg-rog-obsidian dark:text-zinc-100 antialiased selection:bg-rog-crimson selection:text-white">
+
+  <!-- Top Scroll Progress Bar -->
+  <div id="scroll-progress" class="fixed top-0 left-0 h-[3px] w-0 bg-gradient-to-r from-rog-crimson via-rog-violet to-rog-cyan z-50"></div>
+
+  <!-- Floating WebGL GLSL Aura Orb Backdrop -->
+  <canvas id="aura-orb-canvas" aria-hidden="true"></canvas>
+
+  <!-- =========================================================================
+       TOP NAVIGATION BAR WITH THEME-SYNCED LOGOS & COMPACT SYNC BUTTON
+       ========================================================================= -->
+  <header class="theme-transition sticky top-0 z-40 backdrop-blur-xl bg-white/85 dark:bg-rog-obsidian/85 border-b border-zinc-200/80 dark:border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+
+      <!-- Brand Identity: Theme-Synced ROG + ASUS Logos -->
+      <a href="#hero" class="flex items-center gap-3 group shrink-0">
+        <!-- ROG Logo Container (`rog dark.jpg` in dark mode / `rog light .jpeg` in light mode) -->
+        <div class="w-11 h-10 rounded-xl overflow-hidden border border-zinc-200 dark:border-white/15 bg-zinc-950 dark:bg-zinc-900 flex items-center justify-center shrink-0">
+          <img id="brand-rog-img" alt="ROG Emblem" class="hidden w-full h-full object-cover" />
+          <svg id="brand-rog-svg" class="w-6 h-6 text-rog-crimson" viewBox="0 0 64 42" fill="none" aria-hidden="true">
+            <path d="M3 25.5L23.5 9.5L60.5 5.5L41.5 23.5L56.5 34.5L17.5 31L3 25.5Z" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" />
+            <path d="M18.5 22L36.5 14.5L31.5 23.5L18.5 22Z" fill="currentColor" />
+          </svg>
+        </div>
+
+        <!-- ASUS Wordmark Image (`asus dark .jpeg` in dark mode / `asus light .jpeg` in light mode) -->
+        <div class="flex flex-col justify-center">
+          <div class="flex items-center gap-2">
+            <img id="brand-asus-img" alt="ASUS Logo" class="hidden h-5 sm:h-6 w-auto rounded object-contain" />
+            <span id="brand-asus-fallback" class="font-display font-bold text-sm sm:text-base tracking-tight">
+              ASUS ZEPHYRUS G14
+            </span>
+            <span class="px-1.5 py-0.5 rounded bg-rog-crimson/15 text-rog-crimson font-mono text-[10px] font-bold">
+              2024
+            </span>
+          </div>
+          <span class="font-mono text-[10px] uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+            REPUBLIC OF GAMERS • GA403
+          </span>
+        </div>
+      </a>
+
+      <!-- Section Navigation -->
+      <nav class="hidden md:flex items-center gap-6 font-mono text-xs uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
+        <a href="#hero" class="hover:text-rog-crimson transition-colors">Overview</a>
+        <a href="#exploded" class="hover:text-rog-crimson transition-colors">Exploded 3D</a>
+        <a href="#gallery" class="hover:text-rog-crimson transition-colors">Gallery</a>
+        <a href="#specs" class="hover:text-rog-crimson transition-colors">Specifications</a>
+      </nav>
+
+      <!-- Compact Utility Controls: Sync Assets + Theme Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="sync-assets-btn"
+          type="button"
+          onclick="syncAssetsFromFolder(true)"
+          class="theme-transition inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl border border-zinc-300 dark:border-white/15 bg-white/80 dark:bg-white/5 hover:border-rog-crimson font-mono text-[11px] font-semibold cursor-pointer"
+          title="Re-fetch media files from ./assets/"
+        >
+          <i id="sync-assets-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5 text-rog-crimson"></i>
+          <span>Sync Assets</span>
+          <span id="assets-count-pill" class="px-1.5 py-0.5 rounded-md bg-zinc-200/80 dark:bg-white/10 text-[10px] font-bold">
+            0/12
+          </span>
+        </button>
+
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          onclick="toggleTheme()"
+          aria-label="Toggle Dark and Light Theme"
+          class="theme-transition inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl border border-zinc-300 dark:border-white/15 bg-white dark:bg-rog-surfaceDark hover:border-rog-crimson font-mono text-[11px] font-semibold cursor-pointer"
+        >
+          <span class="hidden dark:inline-flex items-center gap-1.5 text-amber-300">
+            <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Light</span>
+          </span>
+          <span class="inline-flex dark:hidden items-center gap-1.5 text-zinc-800">
+            <i data-lucide="moon" class="w-3.5 h-3.5 text-rog-crimson"></i>
+            <span class="hidden sm:inline">Dark</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- =========================================================================
+         SECTION 1: HERO SHOWCASE WITH WEBGL AURA ORB & SLASH REACTIVITY
+         ========================================================================= -->
+    <section id="hero" class="py-12 sm:py-20 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
+
+          <!-- Left Column: Editorial Headline & Interactive Lighting Controls -->
+          <div class="lg:col-span-6 space-y-6">
+            <div class="hero-reveal inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-rog-crimson/35 bg-rog-crimson/10">
+              <span class="w-2 h-2 rounded-full bg-rog-crimson animate-pulse"></span>
+              <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-rog-crimson">
+                ROG ZEPHYRUS G14 • 2024 EDITION
+              </span>
+            </div>
+
+            <h1 class="hero-reveal hero-title font-display font-bold">
+              Ultra-Light Precision.
+              <span class="block mt-1 bg-gradient-to-r from-rog-crimson via-rog-violet to-rog-cyan bg-clip-text text-transparent">
+                14-Inch OLED Power.
+              </span>
+            </h1>
+
+            <p class="hero-reveal text-base sm:text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-xl">
+              Crafted from CNC-milled aluminum at <strong class="text-zinc-950 dark:text-white">1.59 cm</strong> thin and <strong class="text-zinc-950 dark:text-white">1.50 kg</strong> light, pairing a <strong class="text-zinc-950 dark:text-white">3K 120Hz ROG Nebula OLED</strong> panel with <strong class="text-zinc-950 dark:text-white">AMD Ryzen™ 9 8945HS</strong> and <strong class="text-zinc-950 dark:text-white">NVIDIA® GeForce RTX™ 4060</strong> graphics.
+            </p>
+
+            <!-- Slash Lighting & WebGL Aura Mode Switcher -->
+            <div class="hero-reveal space-y-2">
+              <span class="font-mono text-[10px] uppercase tracking-widest text-zinc-500 dark:text-zinc-400 block">
+                Slash Lighting & WebGL Aura Response
+              </span>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-aura-mode="pulse" onclick="setAuraMode('pulse')" class="aura-btn px-3.5 py-2 min-h-[38px] rounded-xl bg-rog-crimson text-white font-mono text-xs font-bold cursor-pointer">
+                  Slash Pulse
+                </button>
+                <button type="button" data-aura-mode="wave" onclick="setAuraMode('wave')" class="aura-btn theme-transition px-3.5 py-2 min-h-[38px] rounded-xl border border-zinc-300 dark:border-white/15 bg-white/80 dark:bg-white/5 hover:border-rog-crimson font-mono text-xs font-semibold cursor-pointer">
+                  Cyber Wave
+                </button>
+                <button type="button" data-aura-mode="overdrive" onclick="setAuraMode('overdrive')" class="aura-btn theme-transition px-3.5 py-2 min-h-[38px] rounded-xl border border-zinc-300 dark:border-white/15 bg-white/80 dark:bg-white/5 hover:border-rog-crimson font-mono text-xs font-semibold cursor-pointer">
+                  Overdrive
+                </button>
+                <button type="button" data-aura-mode="stealth" onclick="setAuraMode('stealth')" class="aura-btn theme-transition px-3.5 py-2 min-h-[38px] rounded-xl border border-zinc-300 dark:border-white/15 bg-white/80 dark:bg-white/5 hover:border-rog-crimson font-mono text-xs font-semibold cursor-pointer">
+                  Stealth
+                </button>
+              </div>
+            </div>
+
+            <!-- Primary Section Actions -->
+            <div class="hero-reveal flex flex-col sm:flex-row gap-3 pt-1">
+              <a href="#exploded" class="px-6 py-3.5 min-h-[46px] rounded-xl bg-rog-crimson hover:bg-rog-crimsonDeep text-white font-mono text-xs font-bold uppercase tracking-wider shadow-lg shadow-rog-crimson/30 flex items-center justify-center gap-2 transition-colors">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+                Explore Exploded View
+              </a>
+              <a href="#gallery" class="theme-transition px-6 py-3.5 min-h-[46px] rounded-xl border border-zinc-300 dark:border-white/15 bg-white/85 dark:bg-white/5 hover:border-rog-crimson font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2">
+                <i data-lucide="camera" class="w-4 h-4 text-rog-cyan"></i>
+                View Hardware Gallery
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Column: Hero Hardware Stage (`laptop image .jpeg` / `slashlighting.jpeg`) -->
+          <div class="lg:col-span-6 hero-reveal">
+            <div id="hero-stage-card" class="theme-transition slash-aura-pulse rounded-3xl p-3.5 sm:p-5 bg-white/90 dark:bg-rog-surfaceDark/90 backdrop-blur-xl border border-zinc-200/90 dark:border-white/10">
+              <div class="relative aspect-[16/11] rounded-2xl overflow-hidden bg-zinc-950 border border-white/10">
+                <img
+                  id="hero-laptop-img"
+                  alt="ASUS ROG Zephyrus G14 2024 Laptop"
+                  class="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                />
+                <img
+                  id="hero-slash-img"
+                  alt="ASUS ROG Zephyrus G14 Slash Lighting"
+                  class="hidden w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                />
+
+                <!-- Clean Inline Vector Fallback if Asset Is Not Yet Served -->
+                <div id="hero-media-fallback" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#1b0c2b] via-[#0b0d14] to-[#081722]">
+                  <svg class="w-44 h-24 mb-2" viewBox="0 0 240 120" fill="none" aria-hidden="true">
+                    <polygon points="36,22 204,14 224,78 16,88" fill="#141824" stroke="#FF003C" stroke-width="2.5" />
+                    <line x1="48" y1="76" x2="194" y2="25" stroke="#00E5FF" stroke-width="4" stroke-linecap="round" />
+                    <polygon points="16,88 224,78 234,98 6,108" fill="#222738" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" />
+                  </svg>
+                  <p class="font-mono text-xs text-zinc-300">Place media in <code class="text-rog-cyan">./assets/</code> and click <strong>Sync Assets</strong></p>
+                </div>
+
+                <!-- Top Telemetry Pill -->
+                <div class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-white/15 font-mono text-[10px] font-bold text-white flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-rog-cyan"></span>
+                  <span id="hero-stage-label">3K 120Hz OLED • GA403</span>
+                </div>
+              </div>
+
+              <!-- Hero Photo Selector (Main Laptop vs. Slash Lighting Lid) -->
+              <div class="mt-3.5 flex items-center justify-between gap-2">
+                <div class="inline-flex rounded-xl p-1 bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/10">
+                  <button type="button" id="btn-hero-laptop" onclick="setHeroPhoto('laptop')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 cursor-pointer">
+                    Chassis Shot
+                  </button>
+                  <button type="button" id="btn-hero-slash" onclick="setHeroPhoto('slash')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 cursor-pointer">
+                    Slash Lighting
+                  </button>
+                </div>
+                <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  1.59 cm • 1.50 kg
+                </span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering Spec Marquee -->
+    <div class="theme-transition border-y border-zinc-200/80 dark:border-white/10 bg-white/65 dark:bg-white/[0.02] py-3 overflow-hidden">
+      <div class="marquee-row font-mono text-xs uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+        <span class="mx-6">14" 3K 120HZ NEBULA OLED</span>
+        <span class="mx-6 text-rog-crimson">//</span>
+        <span class="mx-6">RYZEN 9 8945HS + RTX 4060</span>
+        <span class="mx-6 text-rog-cyan">//</span>
+        <span class="mx-6">1.59CM CNC ALUMINUM UNIBODY</span>
+        <span class="mx-6 text-rog-violet">//</span>
+        <span class="mx-6">SLASH LIGHTING & TRI-FAN COOLING</span>
+        <span class="mx-6 text-rog-crimson">//</span>
+        <span class="mx-6">14" 3K 120HZ NEBULA OLED</span>
+        <span class="mx-6 text-rog-crimson">//</span>
+        <span class="mx-6">RYZEN 9 8945HS + RTX 4060</span>
+        <span class="mx-6 text-rog-cyan">//</span>
+        <span class="mx-6">1.59CM CNC ALUMINUM UNIBODY</span>
+        <span class="mx-6 text-rog-violet">//</span>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         SECTION 2: THEME-SYNCED EXPLODED VIEW STAGE (`video.mp4` / `video2.mp4`)
+         ========================================================================= -->
+    <section id="exploded" class="py-16 sm:py-24">
+      <div id="exploded-section-trigger" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase tracking-widest text-rog-crimson">
+              01 // Exploded Architecture
+            </span>
+            <h2 class="section-title font-display font-bold mt-1">
+              Dark & Light Edition Disassembly
+            </h2>
+          </div>
+
+          <!-- Edition Selector (Automatically Syncs With Theme Toggle) -->
+          <div class="inline-flex rounded-xl p-1 bg-white dark:bg-rog-surfaceDark border border-zinc-200 dark:border-white/15 shadow-sm self-start md:self-auto">
+            <button
+              type="button"
+              id="btn-edition-dark"
+              onclick="setExplodedEdition('dark')"
+              class="px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold bg-rog-crimson text-white cursor-pointer"
+            >
+              Dark Edition
+            </button>
+            <button
+              type="button"
+              id="btn-edition-light"
+              onclick="setExplodedEdition('light')"
+              class="px-3.5 py-1.5 rounded-lg font-mono text-xs font-semibold text-zinc-600 dark:text-zinc-300 cursor-pointer"
+            >
+              Light Edition
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+
+          <!-- Left Chapter Controls -->
+          <div class="lg:col-span-3 space-y-3 order-2 lg:order-1">
+            <button
+              type="button"
+              onclick="seekExplodedChapter(0.8, 'CNC Aluminum Lid & Slash Array')"
+              class="w-full text-left theme-transition p-4 rounded-2xl bg-white/90 dark:bg-rog-surfaceDark/90 border border-zinc-200 dark:border-white/10 hover:border-rog-crimson cursor-pointer"
+            >
+              <div class="flex items-center justify-between font-mono text-[10px] font-bold text-rog-crimson">
+                <span>LAYER 01</span>
+                <span>00:01</span>
+              </div>
+              <div class="font-display font-bold text-sm sm:text-base mt-1">Top CNC Lid</div>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Milled aluminum shell with diagonal Slash LEDs.</p>
+            </button>
+
+            <button
+              type="button"
+              onclick="seekExplodedChapter(2.5, '14&quot; 3K 120Hz Nebula OLED Panel')"
+              class="w-full text-left theme-transition p-4 rounded-2xl bg-white/90 dark:bg-rog-surfaceDark/90 border border-zinc-200 dark:border-white/10 hover:border-rog-crimson cursor-pointer"
+            >
+              <div class="flex items-center justify-between font-mono text-[10px] font-bold text-rog-cyan">
+                <span>LAYER 02</span>
+                <span>00:03</span>
+              </div>
+              <div class="font-display font-bold text-sm sm:text-base mt-1">Nebula OLED Display</div>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">2880 × 1800 16:10 display module & frame.</p>
+            </button>
+          </div>
+
+          <!-- Center Scroll-Zoom Exploded Video Stage -->
+          <div class="lg:col-span-6 order-1 lg:order-2">
+            <div id="exploded-zoom-box" class="theme-transition rounded-3xl p-3 sm:p-4 bg-white/90 dark:bg-rog-surfaceDark/95 border border-zinc-200 dark:border-white/15 shadow-2xl">
+              <div class="relative aspect-video rounded-2xl overflow-hidden bg-zinc-950 border border-white/10">
+                <video
+                  id="exploded-stage-video"
+                  autoplay
+                  muted
+                  loop
+                  playsinline
+                  class="w-full h-full object-cover"
+                ></video>
+
+                <!-- Fallback Vector Diagram if Exploded Video Is Not Present -->
+                <div id="exploded-stage-fallback" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#151824] to-[#08090e]">
+                  <svg class="w-52 h-28 mb-2" viewBox="0 0 260 135" fill="none" aria-hidden="true">
+                    <polygon points="50,20 210,12 235,32 75,40" fill="#272b3d" stroke="#FF003C" stroke-width="2" />
+                    <polygon points="50,54 210,46 235,66 75,74" fill="#1b263b" stroke="#00E5FF" stroke-width="2" />
+                    <polygon points="50,88 210,80 235,100 75,108" fill="#2b213a" stroke="#8B5CF6" stroke-width="2" />
+                    <polygon points="50,115 210,107 235,123 75,131" fill="#181a24" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" />
+                  </svg>
+                  <p class="font-mono text-xs text-zinc-300">
+                    Place <code class="text-rog-cyan">video.mp4</code> &amp; <code class="text-rog-crimson">video2.mp4</code> in <code class="text-white">./assets/</code>
+                  </p>
+                </div>
+
+                <!-- Active Edition / Chapter Badge -->
+                <div class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-white/15 font-mono text-[10px] font-bold text-white">
+                  <span id="exploded-stage-badge">DARK EDITION • EXPLODED VIEW</span>
+                </div>
+
+                <!-- Play / Pause Control -->
+                <button
+                  type="button"
+                  onclick="toggleExplodedPlay()"
+                  class="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-rog-crimson hover:bg-rog-crimsonDeep text-white font-mono text-[11px] font-bold cursor-pointer shadow-lg"
+                >
+                  <span id="exploded-play-btn-text">Pause</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Chapter Controls -->
+          <div class="lg:col-span-3 space-y-3 order-3">
+            <button
+              type="button"
+              onclick="seekExplodedChapter(4.5, 'Tri-Fan Cooling & Mainboard')"
+              class="w-full text-left theme-transition p-4 rounded-2xl bg-white/90 dark:bg-rog-surfaceDark/90 border border-zinc-200 dark:border-white/10 hover:border-rog-crimson cursor-pointer"
+            >
+              <div class="flex items-center justify-between font-mono text-[10px] font-bold text-rog-violet">
+                <span>LAYER 03</span>
+                <span>00:05</span>
+              </div>
+              <div class="font-display font-bold text-sm sm:text-base mt-1">Thermal & Silicon</div>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Tri-Fan array, heatpipes & Ryzen + RTX board.</p>
+            </button>
+
+            <button
+              type="button"
+              onclick="seekExplodedChapter(7.0, 'I/O Ports, Battery & Lower Shell')"
+              class="w-full text-left theme-transition p-4 rounded-2xl bg-white/90 dark:bg-rog-surfaceDark/90 border border-zinc-200 dark:border-white/10 hover:border-rog-crimson cursor-pointer"
+            >
+              <div class="flex items-center justify-between font-mono text-[10px] font-bold text-emerald-500">
+                <span>LAYER 04</span>
+                <span>00:07</span>
+              </div>
+              <div class="font-display font-bold text-sm sm:text-base mt-1">Ports & Base</div>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">USB4, HDMI 2.1, microSD, battery & base.</p>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 3: HARDWARE GALLERY (ALL 6 PHOTOS)
+         ========================================================================= -->
+    <section id="gallery" class="theme-transition py-16 sm:py-24 border-t border-zinc-200/80 dark:border-white/10 bg-white/50 dark:bg-black/30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="mb-10">
+          <span class="font-mono text-xs font-bold uppercase tracking-widest text-rog-crimson">
+            02 // Captured Hardware Gallery
+          </span>
+          <h2 class="section-title font-display font-bold mt-1">
+            Every Angle of the Zephyrus G14
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+          <!-- 1. laptop image .jpeg -->
+          <article onclick="openPhotoModal(0)" class="gallery-card group theme-transition rounded-2xl overflow-hidden bg-white/95 dark:bg-rog-surfaceDark/95 border border-zinc-200 dark:border-white/10 shadow-lg cursor-zoom-in">
+            <div class="aspect-[4/3] bg-zinc-950 relative overflow-hidden">
+              <img id="gallery-img-0" alt="Zephyrus G14 Main Chassis" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              <div id="gallery-fb-0" class="hidden w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-500 font-mono text-xs">
+                ./assets/laptop image .jpeg
+              </div>
+            </div>
+            <div class="p-4 sm:p-5">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-rog-crimson">01 • Chassis & Display</span>
+              <h3 class="font-display font-bold text-base mt-0.5">Open Profile & OLED Deck</h3>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Compact 14-inch footprint with edge-to-edge keys and precision trackpad.</p>
+            </div>
+          </article>
+
+          <!-- 2. slashlighting.jpeg -->
+          <article onclick="openPhotoModal(1)" class="gallery-card group theme-transition rounded-2xl overflow-hidden bg-white/95 dark:bg-rog-surfaceDark/95 border border-zinc-200 dark:border-white/10 shadow-lg cursor-zoom-in">
+            <div class="aspect-[4/3] bg-zinc-950 relative overflow-hidden">
+              <img id="gallery-img-1" alt="Slash Lighting Lid" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              <div id="gallery-fb-1" class="hidden w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-500 font-mono text-xs">
+                ./assets/slashlighting.jpeg
+              </div>
+            </div>
+            <div class="p-4 sm:p-5">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-rog-cyan">02 • Signature Lid</span>
+              <h3 class="font-display font-bold text-base mt-0.5">Slash Lighting Array</h3>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Diagonal LED light bar milled cleanly into the aluminum lid.</p>
+            </div>
+          </article>
+
+          <!-- 3. back.jpeg -->
+          <article onclick="openPhotoModal(2)" class="gallery-card group theme-transition rounded-2xl overflow-hidden bg-white/95 dark:bg-rog-surfaceDark/95 border border-zinc-200 dark:border-white/10 shadow-lg cursor-zoom-in">
+            <div class="aspect-[4/3] bg-zinc-950 relative overflow-hidden">
+              <img id="gallery-img-2" alt="Rear Vent & Zephyrus Spine" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              <div id="gallery-fb-2" class="hidden w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-500 font-mono text-xs">
+                ./assets/back.jpeg
+              </div>
+            </div>
+            <div class="p-4 sm:p-5">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-rog-violet">03 • Thermal Rear</span>
+              <h3 class="font-display font-bold text-base mt-0.5">Zephyrus Spine & Exhaust</h3>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Sculpted rear vents engineered for quiet high-wattage airflow.</p>
+            </div>
+          </article>
+
+          <!-- 4. side ports.jpeg -->
+          <article onclick="openPhotoModal(3)" class="gallery-card group theme-transition rounded-2xl overflow-hidden bg-white/95 dark:bg-rog-surfaceDark/95 border border-zinc-200 dark:border-white/10 shadow-lg cursor-zoom-in">
+            <div class="aspect-[4/3] bg-zinc-950 relative overflow-hidden">
+              <img id="gallery-img-3" alt="Side Ports Profile 1" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              <div id="gallery-fb-3" class="hidden w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-500 font-mono text-xs">
+                ./assets/side ports.jpeg
+              </div>
+            </div>
+            <div class="p-4 sm:p-5">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-500">04 • Connectivity A</span>
+              <h3 class="font-display font-bold text-base mt-0.5">Side I/O & microSD</h3>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">High-speed ports integrated flush into the 1.59 cm side wall.</p>
+            </div>
+          </article>
+
+          <!-- 5. side port 2.jpeg -->
+          <article onclick="openPhotoModal(4)" class="gallery-card group theme-transition rounded-2xl overflow-hidden bg-white/95 dark:bg-rog-surfaceDark/95 border border-zinc-200 dark:border-white/10 shadow-lg cursor-zoom-in">
+            <div class="aspect-[4/3] bg-zinc-950 relative overflow-hidden">
+              <img id="gallery-img-4" alt="Side Ports Profile 2" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              <div id="gallery-fb-4" class="hidden w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-500 font-mono text-xs">
+                ./assets/side port 2.jpeg
+              </div>
+            </div>
+            <div class="p-4 sm:p-5">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-500">05 • Connectivity B</span>
+              <h3 class="font-display font-bold text-base mt-0.5">HDMI 2.1, USB4 & Power</h3>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Display output, high-bandwidth Type-C, and power delivery.</p>
+            </div>
+          </article>
+
+          <!-- 6. backlit rgb keyboard .jpeg -->
+          <article onclick="openPhotoModal(5)" class="gallery-card group theme-transition rounded-2xl overflow-hidden bg-white/95 dark:bg-rog-surfaceDark/95 border border-zinc-200 dark:border-white/10 shadow-lg cursor-zoom-in">
+            <div class="aspect-[4/3] bg-zinc-950 relative overflow-hidden">
+              <img id="gallery-img-5" alt="Backlit RGB Keyboard" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              <div id="gallery-fb-5" class="hidden w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-500 font-mono text-xs">
+                ./assets/backlit rgb keyboard .jpeg
+              </div>
+            </div>
+            <div class="p-4 sm:p-5">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-rog-crimson">06 • Tactile Input</span>
+              <h3 class="font-display font-bold text-base mt-0.5">Backlit RGB Keyboard</h3>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Crisp backlit keycaps tuned for gaming and all-day typing.</p>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 4: TECHNICAL SPECIFICATIONS
+         ========================================================================= -->
+    <section id="specs" class="py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+          <span class="font-mono text-xs font-bold uppercase tracking-widest text-rog-crimson">
+            03 // Technical Specifications
+          </span>
+          <h2 class="section-title font-display font-bold mt-1">
+            ROG Zephyrus G14 (GA403)
+          </h2>
+        </div>
+
+        <div class="theme-transition rounded-3xl overflow-hidden bg-white/95 dark:bg-rog-surfaceDark/95 border border-zinc-200 dark:border-white/10 shadow-xl divide-y divide-zinc-200 dark:divide-white/10 text-sm">
+          <div class="p-4 sm:px-6 grid grid-cols-1 sm:grid-cols-12 gap-1.5">
+            <span class="sm:col-span-4 font-mono text-xs uppercase text-zinc-500">Processor</span>
+            <span class="sm:col-span-8 font-medium">AMD Ryzen™ 9 8945HS (8 Cores / 16 Threads, up to 5.2 GHz)</span>
+          </div>
+          <div class="p-4 sm:px-6 grid grid-cols-1 sm:grid-cols-12 gap-1.5">
+            <span class="sm:col-span-4 font-mono text-xs uppercase text-zinc-500">Graphics</span>
+            <span class="sm:col-span-8 font-medium">NVIDIA® GeForce RTX™ 4060 Laptop GPU + MUX Switch</span>
+          </div>
+          <div class="p-4 sm:px-6 grid grid-cols-1 sm:grid-cols-12 gap-1.5">
+            <span class="sm:col-span-4 font-mono text-xs uppercase text-zinc-500">Display</span>
+            <span class="sm:col-span-8 font-medium">14" 3K (2880 × 1800) ROG Nebula OLED, 120Hz, 0.2ms, 16:10</span>
+          </div>
+          <div class="p-4 sm:px-6 grid grid-cols-1 sm:grid-cols-12 gap-1.5">
+            <span class="sm:col-span-4 font-mono text-xs uppercase text-zinc-500">Chassis & Portability</span>
+            <span class="sm:col-span-8 font-medium">CNC Machined Aluminum • 1.59 cm Thin • 1.50 kg • Slash Lighting</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="theme-transition relative z-10 py-8 border-t border-zinc-200/80 dark:border-white/10 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <span>ASUS ROG Zephyrus G14 (2024 Edition)</span>
+      <span>Auto-Synced ./assets/ • Dark &amp; Light Themes</span>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Photo Lightbox -->
+  <div id="photo-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md" onclick="closePhotoModal()">
+    <div class="max-w-4xl w-full rounded-2xl overflow-hidden bg-rog-surfaceDark border border-white/15 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="relative aspect-video bg-black flex items-center justify-center">
+        <img id="lightbox-img" alt="Expanded hardware shot" class="w-full h-full object-contain" />
+        <button type="button" onclick="closePhotoModal()" aria-label="Close modal" class="absolute top-3 right-3 w-9 h-9 rounded-lg bg-black/75 hover:bg-rog-crimson text-white font-mono font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <div class="p-4 sm:px-6 flex items-center justify-between text-white">
+        <span id="lightbox-caption" class="font-display font-bold text-base">Hardware Shot</span>
+        <span id="lightbox-filename" class="font-mono text-xs text-zinc-400"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SCRIPT: ./assets/ AUTO-FETCH REGISTRY, THEME SYNC, AURA ORB & GSAP
+       ========================================================================= -->
+  <script>
+    /**
+     * Exact ./assets/ registry for all 12 media files.
+     * Uses encodeURI('./assets/' + filename) with fallback probing to ./<filename>
+     * so local files load cleanly under VS Code Live Server or static hosting.
+     */
+    const ASSET_REGISTRY = {
+      logos: {
+        asusLight: { file: 'asus light .jpeg', label: 'ASUS Light Logo', url: null },
+        asusDark:  { file: 'asus dark .jpeg',  label: 'ASUS Dark Logo',  url: null },
+        rogLight:  { file: 'rog light .jpeg',  label: 'ROG Light Logo',  url: null },
+        rogDark:   { file: 'rog dark.jpg',     label: 'ROG Dark Logo',   url: null },
+      },
+      photos: [
+        { key: 'laptop',       file: 'laptop image .jpeg',         label: 'Open Profile & OLED Deck', url: null },
+        { key: 'slash',        file: 'slashlighting.jpeg',         label: 'Slash Lighting Array',     url: null },
+        { key: 'back',         file: 'back.jpeg',                  label: 'Zephyrus Spine & Exhaust', url: null },
+        { key: 'sidePorts',    file: 'side ports.jpeg',            label: 'Side I/O & microSD',       url: null },
+        { key: 'sidePort2',    file: 'side port 2.jpeg',           label: 'HDMI 2.1, USB4 & Power',   url: null },
+        { key: 'keyboard',     file: 'backlit rgb keyboard .jpeg', label: 'Backlit RGB Keyboard',     url: null },
+      ],
+      videos: {
+        explodedDark:  { file: 'video.mp4',  label: 'Dark Edition Exploded View',  url: null },
+        explodedLight: { file: 'video2.mp4', label: 'Light Edition Exploded View', url: null },
+      },
+    };
+
+    const appState = {
+      theme: localStorage.getItem('g14-2024-theme') || 'dark',
+      heroPhoto: 'laptop',
+      explodedEdition: (localStorage.getItem('g14-2024-theme') || 'dark') === 'light' ? 'light' : 'dark',
+      auraMode: 'pulse',
+      loadedTotal: 0,
+    };
+
+    let orbUniforms = null;
+
+    function buildAssetCandidates(filename) {
+      const encodedAssets = encodeURI(`./assets/${filename}`);
+      const encodedRoot = encodeURI(`./${filename}`);
+      return encodedAssets === encodedRoot ? [encodedAssets] : [encodedAssets, encodedRoot];
+    }
+
+    function testImage(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(url);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    function testVideo(url) {
+      return new Promise((resolve) => {
+        const vid = document.createElement('video');
+        vid.preload = 'metadata';
+        vid.muted = true;
+        const done = (res) => {
+          vid.onloadedmetadata = null;
+          vid.onerror = null;
+          resolve(res);
+        };
+        vid.onloadedmetadata = () => done(url);
+        vid.onerror = () => done(null);
+        vid.src = url;
+      });
+    }
+
+    async function probeFirstAvailable(filename, type) {
+      const candidates = buildAssetCandidates(filename);
+      for (const candidate of candidates) {
+        const ok = type === 'image' ? await testImage(candidate) : await testVideo(candidate);
+        if (ok) return ok;
+      }
+      return null;
+    }
+
+    function syncLogosToTheme() {
+      const isLight = appState.theme === 'light';
+      const asusEntry = isLight ? ASSET_REGISTRY.logos.asusLight : ASSET_REGISTRY.logos.asusDark;
+      const rogEntry  = isLight ? ASSET_REGISTRY.logos.rogLight  : ASSET_REGISTRY.logos.rogDark;
+
+      const asusImg = document.getElementById('brand-asus-img');
+      const asusFallback = document.getElementById('brand-asus-fallback');
+      if (asusEntry.url) {
+        asusImg.src = asusEntry.url;
+        asusImg.classList.remove('hidden');
+        asusFallback.classList.add('hidden');
+      } else {
+        asusImg.classList.add('hidden');
+        asusFallback.classList.remove('hidden');
+      }
+
+      const rogImg = document.getElementById('brand-rog-img');
+      const rogSvg = document.getElementById('brand-rog-svg');
+      if (rogEntry.url) {
+        rogImg.src = rogEntry.url;
+        rogImg.classList.remove('hidden');
+        rogSvg.classList.add('hidden');
+      } else {
+        rogImg.classList.add('hidden');
+        rogSvg.classList.remove('hidden');
+      }
+    }
+
+    function renderAllAssets() {
+      let count = 0;
+
+      // Logos (4 files)
+      Object.values(ASSET_REGISTRY.logos).forEach((entry) => {
+        if (entry.url) count++;
+      });
+      syncLogosToTheme();
+
+      // 6 Gallery Photos + Hero Images
+      ASSET_REGISTRY.photos.forEach((photo, idx) => {
+        const imgEl = document.getElementById(`gallery-img-${idx}`);
+        const fbEl = document.getElementById(`gallery-fb-${idx}`);
+        if (photo.url) {
+          count++;
+          imgEl.src = photo.url;
+          imgEl.classList.remove('hidden');
+          fbEl.classList.add('hidden');
+        } else {
+          imgEl.classList.add('hidden');
+          fbEl.classList.remove('hidden');
+        }
+      });
+
+      setHeroPhoto(appState.heroPhoto);
+
+      // 2 Exploded Videos + Exploded Stage
+      if (ASSET_REGISTRY.videos.explodedDark.url) count++;
+      if (ASSET_REGISTRY.videos.explodedLight.url) count++;
+
+      setExplodedEdition(appState.explodedEdition);
+
+      appState.loadedTotal = count;
+      document.getElementById('assets-count-pill').textContent = `${count}/12`;
+    }
+
+    async function syncAssetsFromFolder(showSpin = false) {
+      const icon = document.getElementById('sync-assets-icon');
+      if (showSpin && icon) icon.classList.add('animate-spin');
+
+      const logoEntries = Object.values(ASSET_REGISTRY.logos);
+      const videoEntries = Object.values(ASSET_REGISTRY.videos);
+
+      await Promise.all([
+        ...logoEntries.map(async (entry) => {
+          entry.url = await probeFirstAvailable(entry.file, 'image');
+        }),
+        ...ASSET_REGISTRY.photos.map(async (photo) => {
+          photo.url = await probeFirstAvailable(photo.file, 'image');
+        }),
+        ...videoEntries.map(async (vid) => {
+          vid.url = await probeFirstAvailable(vid.file, 'video');
+        }),
+      ]);
+
+      renderAllAssets();
+
+      if (showSpin && icon) {
+        setTimeout(() => icon.classList.remove('animate-spin'), 450);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // HERO PHOTO & SLASH AURA REACTIVITY
+    // -------------------------------------------------------------------------
+    function setHeroPhoto(view) {
+      appState.heroPhoto = view;
+      const laptopPhoto = ASSET_REGISTRY.photos[0];
+      const slashPhoto  = ASSET_REGISTRY.photos[1];
+
+      const laptopImg = document.getElementById('hero-laptop-img');
+      const slashImg  = document.getElementById('hero-slash-img');
+      const fallback  = document.getElementById('hero-media-fallback');
+      const label     = document.getElementById('hero-stage-label');
+      const btnLaptop = document.getElementById('btn-hero-laptop');
+      const btnSlash  = document.getElementById('btn-hero-slash');
+
+      const activeClasses = ['bg-zinc-900', 'dark:bg-white', 'text-white', 'dark:text-zinc-950', 'font-bold'];
+      const idleClasses   = ['text-zinc-600', 'dark:text-zinc-300', 'font-semibold'];
+
+      if (view === 'slash') {
+        btnSlash.classList.add(...activeClasses);
+        btnSlash.classList.remove(...idleClasses);
+        btnLaptop.classList.remove(...activeClasses);
+        btnLaptop.classList.add(...idleClasses);
+        label.textContent = 'SLASH LIGHTING LID • GA403';
+
+        laptopImg.classList.add('hidden');
+        if (slashPhoto.url) {
+          slashImg.src = slashPhoto.url;
+          slashImg.classList.remove('hidden');
+          fallback.classList.add('hidden');
+        } else {
+          slashImg.classList.add('hidden');
+          fallback.classList.remove('hidden');
+        }
+      } else {
+        btnLaptop.classList.add(...activeClasses);
+        btnLaptop.classList.remove(...idleClasses);
+        btnSlash.classList.remove(...activeClasses);
+        btnSlash.classList.add(...idleClasses);
+        label.textContent = '3K 120Hz OLED • GA403';
+
+        slashImg.classList.add('hidden');
+        if (laptopPhoto.url) {
+          laptopImg.src = laptopPhoto.url;
+          laptopImg.classList.remove('hidden');
+          fallback.classList.add('hidden');
+        } else {
+          laptopImg.classList.add('hidden');
+          fallback.classList.remove('hidden');
+        }
+      }
+    }
+
+    function setAuraMode(mode) {
+      appState.auraMode = mode;
+      const stage = document.getElementById('hero-stage-card');
+      stage.classList.remove('slash-aura-pulse', 'slash-aura-wave', 'slash-aura-overdrive', 'slash-aura-stealth');
+      stage.classList.add(`slash-aura-${mode}`);
+
+      document.querySelectorAll('.aura-btn').forEach((btn) => {
+        const isCurrent = btn.dataset.auraMode === mode;
+        btn.classList.toggle('bg-rog-crimson', isCurrent);
+        btn.classList.toggle('text-white', isCurrent);
+        btn.classList.toggle('font-bold', isCurrent);
+      });
+
+      if (orbUniforms) {
+        const palettes = {
+          pulse:     { amp: 0.28, speed: 0.9,  c1: '#FF003C', c2: '#8B5CF6', c3: '#00E5FF' },
+          wave:      { amp: 0.35, speed: 1.3,  c1: '#00E5FF', c2: '#3B82F6', c3: '#FF003C' },
+          overdrive: { amp: 0.46, speed: 1.75, c1: '#FF003C', c2: '#F97316', c3: '#8B5CF6' },
+          stealth:   { amp: 0.12, speed: 0.45, c1: '#475569', c2: '#334155', c3: '#64748B' },
+        };
+        const cfg = palettes[mode] || palettes.pulse;
+        gsap.to(orbUniforms.uAmp, { value: cfg.amp, duration: 0.45 });
+        gsap.to(orbUniforms.uSpeed, { value: cfg.speed, duration: 0.45 });
+        orbUniforms.uColor1.value.set(cfg.c1);
+        orbUniforms.uColor2.value.set(cfg.c2);
+        orbUniforms.uColor3.value.set(cfg.c3);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // EXPLODED VIEW EDITION (`video.mp4` DARK / `video2.mp4` LIGHT) & CHAPTERS
+    // -------------------------------------------------------------------------
+    function setExplodedEdition(edition) {
+      appState.explodedEdition = edition;
+      const darkBtn  = document.getElementById('btn-edition-dark');
+      const lightBtn = document.getElementById('btn-edition-light');
+      const badge    = document.getElementById('exploded-stage-badge');
+      const videoEl  = document.getElementById('exploded-stage-video');
+      const fallback = document.getElementById('exploded-stage-fallback');
+
+      const activeBtn = 'px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold bg-rog-crimson text-white cursor-pointer';
+      const idleBtn   = 'px-3.5 py-1.5 rounded-lg font-mono text-xs font-semibold text-zinc-600 dark:text-zinc-300 cursor-pointer';
+
+      if (edition === 'light') {
+        lightBtn.className = activeBtn;
+        darkBtn.className  = idleBtn;
+        badge.textContent  = 'LIGHT EDITION • EXPLODED VIEW';
+      } else {
+        darkBtn.className  = activeBtn;
+        lightBtn.className = idleBtn;
+        badge.textContent  = 'DARK EDITION • EXPLODED VIEW';
+      }
+
+      const targetEntry = edition === 'light'
+        ? ASSET_REGISTRY.videos.explodedLight
+        : ASSET_REGISTRY.videos.explodedDark;
+
+      if (targetEntry.url) {
+        const savedTime = videoEl.currentTime || 0;
+        videoEl.src = targetEntry.url;
+        videoEl.classList.remove('hidden');
+        fallback.classList.add('hidden');
+        videoEl.onloadedmetadata = () => {
+          if (savedTime > 0 && savedTime < videoEl.duration) {
+            videoEl.currentTime = savedTime;
+          }
+          videoEl.play().catch(() => {});
+        };
+      } else {
+        videoEl.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      }
+    }
+
+    function seekExplodedChapter(seconds, title) {
+      document.getElementById('exploded-stage-badge').textContent = `${appState.explodedEdition.toUpperCase()} • ${title.toUpperCase()}`;
+      const videoEl = document.getElementById('exploded-stage-video');
+      if (!videoEl.classList.contains('hidden')) {
+        const runSeek = () => {
+          videoEl.currentTime = Math.min(seconds, Math.max(0, (videoEl.duration || seconds + 1) - 0.25));
+          videoEl.play().catch(() => {});
+          document.getElementById('exploded-play-btn-text').textContent = 'Pause';
+        };
+        if (videoEl.readyState >= 1) runSeek();
+        else videoEl.addEventListener('loadedmetadata', runSeek, { once: true });
+      }
+    }
+
+    function toggleExplodedPlay() {
+      const videoEl = document.getElementById('exploded-stage-video');
+      const btnText = document.getElementById('exploded-play-btn-text');
+      if (videoEl.classList.contains('hidden')) return;
+      if (videoEl.paused) {
+        videoEl.play().catch(() => {});
+        btnText.textContent = 'Pause';
+      } else {
+        videoEl.pause();
+        btnText.textContent = 'Play';
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // THEME SWITCHING (AUTOMATICALLY SWAPS LOGOS + EXPLODED EDITION)
+    // -------------------------------------------------------------------------
+    function applyTheme(theme) {
+      appState.theme = theme;
+      const root = document.documentElement;
+      if (theme === 'light') {
+        root.classList.remove('dark');
+        root.classList.add('light');
+        if (orbUniforms) {
+          gsap.to(orbUniforms.uAlpha, { value: 0.3, duration: 0.4 });
+        }
+      } else {
+        root.classList.remove('light');
+        root.classList.add('dark');
+        if (orbUniforms) {
+          gsap.to(orbUniforms.uAlpha, { value: 0.58, duration: 0.4 });
+        }
+      }
+      localStorage.setItem('g14-2024-theme', theme);
+      syncLogosToTheme();
+      setExplodedEdition(theme === 'light' ? 'light' : 'dark');
+    }
+
+    function toggleTheme() {
+      applyTheme(appState.theme === 'dark' ? 'light' : 'dark');
+    }
+
+    // -------------------------------------------------------------------------
+    // PHOTO LIGHTBOX MODAL
+    // -------------------------------------------------------------------------
+    function openPhotoModal(index) {
+      const item = ASSET_REGISTRY.photos[index];
+      if (!item?.url) return;
+      document.getElementById('lightbox-img').src = item.url;
+      document.getElementById('lightbox-caption').textContent = item.label;
+      document.getElementById('lightbox-filename').textContent = `./assets/${item.file}`;
+      const modal = document.getElementById('photo-lightbox');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePhotoModal() {
+      const modal = document.getElementById('photo-lightbox');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // -------------------------------------------------------------------------
+    // WEBGL GLSL LIQUID-PLASMA AURA ORB (THREE.JS)
+    // -------------------------------------------------------------------------
+    function initAuraOrb() {
+      const canvas = document.getElementById('aura-orb-canvas');
+      try {
+        const renderer = new THREE.WebGLRenderer({
+          canvas,
+          alpha: true,
+          antialias: true,
+          powerPreference: 'high-performance',
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.z = 5;
+
+        orbUniforms = {
+          uTime:   { value: 0 },
+          uAmp:    { value: 0.28 },
+          uSpeed:  { value: 0.9 },
+          uMouse:  { value: new THREE.Vector2(0, 0) },
+          uColor1: { value: new THREE.Color('#FF003C') },
+          uColor2: { value: new THREE.Color('#8B5CF6') },
+          uColor3: { value: new THREE.Color('#00E5FF') },
+          uAlpha:  { value: appState.theme === 'light' ? 0.3 : 0.58 },
+        };
+
+        const vertexShader = `
+          uniform float uTime;
+          uniform float uAmp;
+          uniform float uSpeed;
+          uniform vec2 uMouse;
+          varying vec3 vNormal;
+          varying vec3 vViewPos;
+          varying float vMorph;
+
+          float hash(vec3 p) {
+            p = fract(p * 0.3183099 + 0.1);
+            p *= 17.0;
+            return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+          }
+
+          float noise(vec3 x) {
+            vec3 i = floor(x);
+            vec3 f = fract(x);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
+                  mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+              mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+                  mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),
+              f.z
+            );
+          }
+
+          void main() {
+            vNormal = normalize(normalMatrix * normal);
+            float t = uTime * uSpeed;
+            float n = noise(normal * 2.1 + vec3(t * 0.4, -t * 0.3, t * 0.25));
+            vec3 pos = position + normal * ((n - 0.5) * uAmp);
+            pos.x += uMouse.x * 0.45;
+            pos.y += uMouse.y * 0.45;
+            vMorph = n;
+
+            vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+            vViewPos = -mvPosition.xyz;
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `;
+
+        const fragmentShader = `
+          uniform float uTime;
+          uniform vec3 uColor1;
+          uniform vec3 uColor2;
+          uniform vec3 uColor3;
+          uniform float uAlpha;
+          varying vec3 vNormal;
+          varying vec3 vViewPos;
+          varying float vMorph;
+
+          void main() {
+            vec3 viewDir = normalize(vViewPos);
+            float fresnel = pow(1.0 - max(dot(viewDir, vNormal), 0.0), 2.2);
+            float shift = 0.5 + 0.5 * sin(uTime * 0.65 + vMorph * 4.0);
+            vec3 baseCol = mix(uColor1, uColor2, clamp(vMorph + shift * 0.35, 0.0, 1.0));
+            vec3 finalCol = mix(baseCol, uColor3, fresnel * 0.85);
+            float alpha = (0.18 + fresnel * 0.72) * uAlpha;
+            gl_FragColor = vec4(finalCol, alpha);
+          }
+        `;
+
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(1.65, 48, 48), new THREE.ShaderMaterial({
+          vertexShader,
+          fragmentShader,
+          uniforms: orbUniforms,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        }));
+        scene.add(mesh);
+
+        let mx = 0;
+        let my = 0;
+        window.addEventListener('mousemove', (e) => {
+          mx = (e.clientX / window.innerWidth) * 2 - 1;
+          my = -((e.clientY / window.innerHeight) * 2 - 1);
+        }, { passive: true });
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        const clock = new THREE.Clock();
+        const renderLoop = () => {
+          if (!document.hidden) {
+            const t = clock.getElapsedTime();
+            orbUniforms.uTime.value = t;
+            orbUniforms.uMouse.value.x += (mx - orbUniforms.uMouse.value.x) * 0.045;
+            orbUniforms.uMouse.value.y += (my - orbUniforms.uMouse.value.y) * 0.045;
+            mesh.position.y = Math.sin(t * 0.9) * 0.16;
+            mesh.rotation.y = t * 0.18;
+            renderer.render(scene, camera);
+          }
+          requestAnimationFrame(renderLoop);
+        };
+        renderLoop();
+      } catch (err) {
+        console.warn('WebGL orb fallback:', err);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // GSAP SCROLLTRIGGER CHOREOGRAPHY
+    // -------------------------------------------------------------------------
+    function initMotion() {
+      if (!window.gsap || !window.ScrollTrigger) return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      window.addEventListener('scroll', () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+        document.getElementById('scroll-progress').style.width = `${pct}%`;
+      }, { passive: true });
+
+      gsap.from('.hero-reveal', {
+        y: 20,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.07,
+        ease: 'power3.out',
+      });
+
+      gsap.fromTo(
+        '#exploded-zoom-box',
+        { scale: 0.95, y: 20 },
+        {
+          scale: 1.04,
+          y: -12,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#exploded-section-trigger',
+            start: 'top 80%',
+            end: 'bottom 25%',
+            scrub: 0.6,
+          },
+        }
+      );
+
+      gsap.utils.toArray('.gallery-card').forEach((card, idx) => {
+        gsap.from(card, {
+          y: 22,
+          opacity: 0,
+          duration: 0.5,
+          delay: (idx % 3) * 0.06,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 90%',
+            once: true,
+          },
+        });
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // STARTUP
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', async () => {
+      lucide.createIcons();
+      initAuraOrb();
+      initMotion();
+      applyTheme(appState.theme);
+      await syncAssetsFromFolder(false);
+    });
+  </script>
+</body>
+</html>
